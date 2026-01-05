@@ -1,0 +1,6 @@
+.zigzag-divider {
+    width: 100%;
+    height: 12px;
+    color: var(--border-color);
+    margin: var(--spacing-sm) 0;
+}
