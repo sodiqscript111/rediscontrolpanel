@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { ZigzagDivider } from './ZigzagDivider';
-import './SettingsPage.css';
 
 const API_BASE = 'http://localhost:4000';
 
@@ -98,72 +97,72 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
     };
 
     return (
-        <div className="settings-page">
+        <div className="flex flex-col h-full gap-6">
             {toast && (
-                <div className={`toast toast-${toast.type}`}>
+                <div className={`toast ${toast.type === 'success' ? 'toast-success' : 'toast-error'}`}>
                     {toast.message}
                 </div>
             )}
 
-            <header className="page-header">
+            <header className="flex items-center gap-4">
                 <button className="btn btn-ghost" onClick={onBack}>
                     ← Back
                 </button>
-                <h1 className="page-title">Settings</h1>
+                <h1 className="text-xl font-semibold text-text">Settings</h1>
             </header>
 
-            <div className="settings-layout">
+            <div className="flex flex-col gap-4 max-w-[600px]">
                 <section className="section-card">
-                    <div className="section-header">
-                        <h2 className="section-title">Redis Connection</h2>
-                        <div className="connection-indicator">
-                            <span className={`status-dot ${connectionStatus}`}></span>
-                            <span className="status-label">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="section-title !mb-0">Redis Connection</h2>
+                        <div className="flex items-center gap-1">
+                            <span className={`w-2 h-2 rounded-full ${connectionStatus === 'connected' ? 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.5)]' : connectionStatus === 'failed' ? 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.5)]' : 'bg-muted'}`}></span>
+                            <span className="text-xs text-muted">
                                 {connectionStatus === 'connected' ? 'Connected' :
                                     connectionStatus === 'failed' ? 'Disconnected' : 'Unknown'}
                             </span>
                         </div>
                     </div>
 
-                    <div className="form-grid">
-                        <div className="form-group">
-                            <label className="form-label">Host</label>
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-1">
+                        <div className="flex flex-col gap-1">
+                            <label className="text-xs text-secondary uppercase tracking-wider">Host</label>
                             <input
                                 type="text"
-                                className="form-input"
+                                className="px-4 py-2 bg-tertiary border border-border rounded-lg text-text text-sm transition-colors placeholder:text-muted focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                                 value={redisConfig.host}
                                 onChange={(e) => setRedisConfig({ ...redisConfig, host: e.target.value })}
                                 placeholder="127.0.0.1"
                             />
                         </div>
 
-                        <div className="form-group">
-                            <label className="form-label">Port</label>
+                        <div className="flex flex-col gap-1">
+                            <label className="text-xs text-secondary uppercase tracking-wider">Port</label>
                             <input
                                 type="number"
-                                className="form-input"
+                                className="px-4 py-2 bg-tertiary border border-border rounded-lg text-text text-sm transition-colors placeholder:text-muted focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                                 value={redisConfig.port}
                                 onChange={(e) => setRedisConfig({ ...redisConfig, port: parseInt(e.target.value) || 6379 })}
                                 placeholder="6379"
                             />
                         </div>
 
-                        <div className="form-group">
-                            <label className="form-label">Password</label>
+                        <div className="flex flex-col gap-1">
+                            <label className="text-xs text-secondary uppercase tracking-wider">Password</label>
                             <input
                                 type="password"
-                                className="form-input"
+                                className="px-4 py-2 bg-tertiary border border-border rounded-lg text-text text-sm transition-colors placeholder:text-muted focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                                 value={redisConfig.password}
                                 onChange={(e) => setRedisConfig({ ...redisConfig, password: e.target.value })}
                                 placeholder="Optional"
                             />
                         </div>
 
-                        <div className="form-group">
-                            <label className="form-label">Database</label>
+                        <div className="flex flex-col gap-1">
+                            <label className="text-xs text-secondary uppercase tracking-wider">Database</label>
                             <input
                                 type="number"
-                                className="form-input"
+                                className="px-4 py-2 bg-tertiary border border-border rounded-lg text-text text-sm transition-colors placeholder:text-muted focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                                 value={redisConfig.db}
                                 onChange={(e) => setRedisConfig({ ...redisConfig, db: parseInt(e.target.value) || 0 })}
                                 min="0"
@@ -173,7 +172,7 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
                         </div>
                     </div>
 
-                    <div className="form-actions">
+                    <div className="flex gap-2 mt-4 pt-4 border-t border-border">
                         <button
                             className="btn btn-ghost"
                             onClick={testConnection}
@@ -189,22 +188,22 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
                 <section className="section-card">
                     <h2 className="section-title">Server Settings</h2>
 
-                    <div className="form-grid">
-                        <div className="form-group">
-                            <label className="form-label">API Port</label>
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-1">
+                        <div className="flex flex-col gap-1">
+                            <label className="text-xs text-secondary uppercase tracking-wider">API Port</label>
                             <input
                                 type="number"
-                                className="form-input"
+                                className="px-4 py-2 bg-tertiary border border-border rounded-lg text-text text-sm transition-colors placeholder:text-muted focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
                                 value={serverConfig.port}
                                 onChange={(e) => setServerConfig({ ...serverConfig, port: parseInt(e.target.value) || 4000 })}
                                 placeholder="4000"
                             />
-                            <span className="form-hint">Requires server restart to take effect</span>
+                            <span className="text-xs text-muted mt-1">Requires server restart to take effect</span>
                         </div>
                     </div>
                 </section>
 
-                <div className="settings-footer">
+                <div className="flex justify-end pt-4">
                     <button
                         className="btn btn-primary"
                         onClick={saveConfig}

@@ -1,5 +1,3 @@
-import './ZigzagDivider.css';
-
 export function ZigzagDivider() {
     return (
         <svg className="zigzag-divider" viewBox="0 0 100 12" preserveAspectRatio="none">

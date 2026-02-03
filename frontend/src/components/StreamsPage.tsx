@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { ZigzagDivider } from './ZigzagDivider';
-import './StreamsPage.css';
 
 const API_BASE = 'http://localhost:4000';
 
@@ -178,11 +177,6 @@ export function StreamsPage({ onBack }: StreamsPageProps) {
         setActionLoading(null);
     };
 
-    const formatTimestamp = (id: string) => {
-        const ts = parseInt(id.split('-')[0]);
-        return new Date(ts).toLocaleString();
-    };
-
     const getEntryType = (entry: StreamEntry): string => {
         const fieldsStr = JSON.stringify(entry.fields).toLowerCase();
         if (fieldsStr.includes('error') || fieldsStr.includes('fail') || fieldsStr.includes('exception')) {
@@ -208,47 +202,47 @@ export function StreamsPage({ onBack }: StreamsPageProps) {
     });
 
     return (
-        <div className="streams-page">
+        <div className="flex flex-col h-full gap-6">
             {toast && (
-                <div className={`toast toast-${toast.type}`}>
+                <div className={`toast ${toast.type === 'success' ? 'toast-success' : 'toast-error'}`}>
                     {toast.message}
                 </div>
             )}
 
-            <header className="page-header">
+            <header className="flex items-center gap-4">
                 <button className="btn btn-ghost" onClick={onBack}>
                     ← Back
                 </button>
-                <h1 className="page-title">Streams</h1>
+                <h1 className="text-xl font-semibold text-text">Streams</h1>
             </header>
 
-            <div className="streams-layout">
-                <aside className="stream-list-panel">
+            <div className="flex gap-6 flex-1 min-h-0 md:flex-col">
+                <aside className="w-[220px] flex-shrink-0 bg-surface border border-border rounded-xl p-4 flex flex-col md:w-full md:max-h-[150px]">
                     <h2 className="section-title">Available Streams</h2>
-                    <div className="stream-list">
+                    <div className="flex-1 overflow-y-auto flex flex-col gap-1">
                         {streams.map((name) => (
                             <button
                                 key={name}
-                                className={`stream-item ${selectedStream === name ? 'active' : ''}`}
+                                className={`flex items-center gap-2 px-4 py-2 border-0 rounded-lg text-sm cursor-pointer transition-all hover:bg-white/5 hover:text-text text-left ${selectedStream === name ? 'bg-primary text-background' : 'bg-transparent text-secondary'}`}
                                 onClick={() => setSelectedStream(name)}
                             >
-                                <span className="stream-icon">≡</span>
-                                <span className="stream-name">{name}</span>
+                                <span className="text-base flex-shrink-0">≡</span>
+                                <span className="whitespace-nowrap overflow-hidden text-ellipsis">{name}</span>
                             </button>
                         ))}
                         {streams.length === 0 && (
-                            <div className="no-streams">No streams found</div>
+                            <div className="p-6 text-muted text-sm text-center">No streams found</div>
                         )}
                     </div>
                 </aside>
 
-                <main className="stream-detail-panel">
+                <main className="flex-1 flex flex-col gap-4 min-w-0 overflow-y-auto">
                     {streamInfo && (
                         <>
-                            <section className="section-card stream-info-card">
-                                <div className="stream-info-header">
-                                    <h2 className="section-title">Stream Info: {streamInfo.name}</h2>
-                                    <div className="stream-actions">
+                            <section className="section-card flex-shrink-0">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="section-title !mb-0">Stream Info: {streamInfo.name}</h2>
+                                    <div className="flex gap-2">
                                         <button
                                             className="btn btn-danger"
                                             onClick={handleDeleteStream}
@@ -258,29 +252,29 @@ export function StreamsPage({ onBack }: StreamsPageProps) {
                                         </button>
                                     </div>
                                 </div>
-                                <div className="info-grid">
-                                    <div className="info-item">
-                                        <span className="info-label">Length</span>
-                                        <span className="info-value">{streamInfo.length.toLocaleString()}</span>
+                                <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-4">
+                                    <div className="bg-tertiary rounded-lg p-4 flex flex-col gap-1">
+                                        <span className="text-xs text-muted uppercase tracking-wider">Length</span>
+                                        <span className="text-lg font-semibold text-text">{streamInfo.length.toLocaleString()}</span>
                                     </div>
-                                    <div className="info-item">
-                                        <span className="info-label">Groups</span>
-                                        <span className="info-value">{streamInfo.groups}</span>
+                                    <div className="bg-tertiary rounded-lg p-4 flex flex-col gap-1">
+                                        <span className="text-xs text-muted uppercase tracking-wider">Groups</span>
+                                        <span className="text-lg font-semibold text-text">{streamInfo.groups}</span>
                                     </div>
-                                    <div className="info-item">
-                                        <span className="info-label">Last ID</span>
-                                        <span className="info-value mono">{streamInfo.last_generated_id}</span>
+                                    <div className="bg-tertiary rounded-lg p-4 flex flex-col gap-1">
+                                        <span className="text-xs text-muted uppercase tracking-wider">Last ID</span>
+                                        <span className="font-mono text-xs break-all">{streamInfo.last_generated_id}</span>
                                     </div>
                                 </div>
                             </section>
 
                             <ZigzagDivider />
 
-                            <section className="section-card entries-card">
-                                <div className="entries-header">
+                            <section className="section-card flex-1 flex flex-col min-h-0">
+                                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                                     <h2 className="section-title">Entries</h2>
-                                    <div className="pagination">
-                                        <span className="page-info">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs text-muted">
                                             Showing {entries.length} of {streamInfo.length.toLocaleString()}
                                         </span>
                                         <button
@@ -300,19 +294,19 @@ export function StreamsPage({ onBack }: StreamsPageProps) {
                                     </div>
                                 </div>
 
-                                <div className="filter-bar">
+                                <div className="flex gap-4 mb-4 flex-wrap">
                                     <input
                                         type="text"
-                                        className="filter-search"
+                                        className="flex-1 min-w-[200px] px-4 py-2 bg-tertiary border border-border rounded-lg text-text text-sm focus:outline-none focus:border-primary placeholder:text-muted"
                                         placeholder="Search entries..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                     />
-                                    <div className="filter-types">
-                                        {['all', 'error', 'warning', 'success', 'info'].map((type) => (
+                                    <div className="flex gap-1 flex-wrap">
+                                        {['all', 'info', 'success', 'warning', 'error'].map(type => (
                                             <button
                                                 key={type}
-                                                className={`filter-btn ${typeFilter === type ? 'active' : ''} filter-${type}`}
+                                                className={`px-3 py-1 bg-tertiary border border-border rounded-full text-secondary text-xs cursor-pointer transition-all hover:bg-white/5 hover:text-text ${typeFilter === type ? 'bg-primary text-background border-primary' : ''}`}
                                                 onClick={() => setTypeFilter(type)}
                                             >
                                                 {type.charAt(0).toUpperCase() + type.slice(1)}
@@ -321,59 +315,74 @@ export function StreamsPage({ onBack }: StreamsPageProps) {
                                     </div>
                                 </div>
 
-                                <div className="entries-table">
-                                    <div className="table-header">
-                                        <span className="col-id">ID</span>
-                                        <span className="col-time">Timestamp</span>
-                                        <span className="col-fields">Fields</span>
-                                        <span className="col-actions">Actions</span>
+                                <div className="flex-1 overflow-y-auto flex flex-col gap-1 mt-2">
+                                    <div className="flex gap-4 px-4 py-2 bg-tertiary rounded-sm text-xs text-muted uppercase tracking-wider flex-shrink-0 md:hidden">
+                                        <div className="w-[180px] flex-shrink-0">ID</div>
+                                        <div className="w-[160px] flex-shrink-0">Timestamp</div>
+                                        <div className="flex-1">Fields</div>
+                                        <div className="w-[80px] text-right">Actions</div>
                                     </div>
-                                    <div className="table-body">
-                                        {loading ? (
-                                            <div className="loading">Loading...</div>
-                                        ) : (
-                                            filteredEntries.map((entry) => (
-                                                <div key={entry.id} className={`table-row row-${getEntryType(entry)}`}>
-                                                    <span className="col-id mono">{entry.id}</span>
-                                                    <span className="col-time">{formatTimestamp(entry.id)}</span>
-                                                    <span className="col-fields">
+
+                                    <div className="flex-1 overflow-y-auto flex flex-col gap-1">
+                                        {filteredEntries.map((entry) => {
+                                            const type = getEntryType(entry);
+                                            const rowConfig = {
+                                                error: 'border-l-[3px] border-red-500',
+                                                warning: 'border-l-[3px] border-yellow-500',
+                                                success: 'border-l-[3px] border-green-500',
+                                                info: 'border-l-[3px] border-blue-500',
+                                            };
+                                            const borderClass = rowConfig[type as keyof typeof rowConfig] || rowConfig.info;
+
+                                            return (
+                                                <div key={entry.id} className={`flex gap-4 p-2 bg-tertiary rounded text-sm transition-colors hover:bg-white/5 md:flex-col ${borderClass}`}>
+                                                    <div className="w-[180px] flex-shrink-0 text-secondary font-mono md:w-full">{entry.id}</div>
+                                                    <div className="w-[160px] flex-shrink-0 text-muted md:hidden">{new Date(parseInt(entry.id.split('-')[0])).toLocaleString()}</div>
+
+                                                    <div className="flex-1 flex flex-wrap gap-1 min-w-0">
                                                         {Object.entries(entry.fields).map(([k, v]) => (
-                                                            <span key={k} className="field-tag">
-                                                                <span className="field-key">{k}:</span>
-                                                                <span className="field-value">{v}</span>
-                                                            </span>
+                                                            <div key={k} className="inline-flex items-center px-1.5 py-0.5 bg-green-500/10 rounded overflow-hidden max-w-full">
+                                                                <span className="text-primary mr-1 text-xs">{k}:</span>
+                                                                <span className="text-text truncate text-xs max-w-[150px]">{v}</span>
+                                                            </div>
                                                         ))}
-                                                    </span>
-                                                    <span className="col-actions">
+                                                    </div>
+
+                                                    <div className="w-[80px] flex-shrink-0 flex gap-1 justify-end md:w-full">
                                                         <button
-                                                            className="action-btn action-retry"
+                                                            className="w-7 h-7 flex items-center justify-center bg-surface border border-border rounded text-secondary hover:bg-white/5 hover:text-blue-400 hover:border-blue-400 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                            title="Retry / Re-queue"
                                                             onClick={() => handleRetryEntry(entry.id)}
                                                             disabled={actionLoading === entry.id}
-                                                            title="Retry entry"
                                                         >
-                                                            ↻
+                                                            ↺
                                                         </button>
                                                         <button
-                                                            className="action-btn action-delete"
+                                                            className="w-7 h-7 flex items-center justify-center bg-surface border border-border rounded text-secondary hover:bg-white/5 hover:text-red-400 hover:border-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                            title="Delete Entry"
                                                             onClick={() => handleDeleteEntry(entry.id)}
                                                             disabled={actionLoading === entry.id}
-                                                            title="Delete entry"
                                                         >
                                                             ×
                                                         </button>
-                                                    </span>
+                                                    </div>
                                                 </div>
-                                            ))
-                                        )}
-                                        {!loading && filteredEntries.length === 0 && (
-                                            <div className="no-entries">
-                                                {searchQuery || typeFilter !== 'all' ? 'No matching entries' : 'No entries in this stream'}
-                                            </div>
+                                            );
+                                        })}
+                                        {filteredEntries.length === 0 && (
+                                            <div className="flex items-center justify-center p-8 text-muted text-sm">No entries found</div>
                                         )}
                                     </div>
                                 </div>
                             </section>
                         </>
+                    )}
+
+                    {!streamInfo && (
+                        <div className="flex flex-col items-center justify-center h-full text-muted">
+                            <div className="text-4xl mb-4 opacity-20">←</div>
+                            <p>Select a stream to view details</p>
+                        </div>
                     )}
                 </main>
             </div>
